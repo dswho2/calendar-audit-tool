@@ -1,10 +1,29 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { auth } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 export const Login: React.FC = () => {
+    const { login } = useAuth();
+    const navigate = useNavigate();
+
     const handleLogin = async () => {
         try {
             const response = await auth.getGoogleUrl();
+
+            // Check if backend is in mock mode
+            if (response.data.mock_mode) {
+                // Auto-authenticate with mock user
+                const mockUser = {
+                    user_id: 'mock_user_123',
+                    email: 'demo.user@example.com',
+                    status: 'authenticated'
+                };
+                login(mockUser);
+                navigate('/dashboard');
+                return;
+            }
+
             window.location.href = response.data.url;
         } catch (error) {
             console.error('Failed to get auth URL', error);

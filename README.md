@@ -2,6 +2,9 @@
 
 A full-stack application to analyze your Google Calendar meeting habits. Built with Django (Backend) and React/Vite (Frontend).
 
+![Dashboard](dashboard.png)
+![Focus Time Analysis](focus_time_analysis.png)
+
 ## Features
 - **Google Authentication**: Secure sign-in with your Google account.
 - **Calendar Sync**: Fetches your primary calendar events (last 3 months).
@@ -110,26 +113,93 @@ Open http://localhost:5173 in your browser and sign in with Google.
 - Node.js 18+
 - ngrok (optional, for webhook testing)
 
-### 2. Environment Configuration
+### 2. Google Cloud Console Setup
 
-Create or update `.env` file in the root directory:
+To use this app with real Google Calendar data, you need to set up OAuth 2.0 credentials in Google Cloud Console.
+
+**Note:** You can skip this step when running in `APP_MODE=mock`. In mock mode, the app uses sample calendar data for demo purposes, but live updates and webhooks will not trigger without access to Google Calendar API. Mock mode is intended for exploring the dashboard and analytics without Google Calendar setup.
+
+
+#### Steps:
+
+1. **Go to Google Cloud Console**
+   - Visit [https://console.cloud.google.com/](https://console.cloud.google.com/)
+   - Create a new project or select an existing one
+
+2. **Enable Google Calendar API**
+   - Navigate to "APIs & Services" > "Library"
+   - Search for "Google Calendar API"
+   - Click "Enable"
+
+3. **Configure OAuth Consent Screen**
+   - Go to "APIs & Services" > "OAuth consent screen"
+   - Select "External" user type (unless you have a Google Workspace)
+   - Fill in required fields:
+     - App name: "Calendar Audit Tool"
+     - User support email: your email
+     - Developer contact: your email
+   - Add scopes:
+     - `https://www.googleapis.com/auth/calendar.readonly`
+     - `https://www.googleapis.com/auth/userinfo.email`
+     - `openid`
+   - Save and continue
+
+4. **Create OAuth 2.0 Client ID**
+   - Go to "APIs & Services" > "Credentials"
+   - Click "Create Credentials" > "OAuth client ID"
+   - Application type: "Web application"
+   - Name: "Calendar Audit Web Client"
+   - **Authorized redirect URIs:** Add the following URL:
+     ```
+     http://localhost:5173/auth/callback
+     ```
+   - Click "Create"
+
+5. **Save Your Credentials**
+   - Copy the **Client ID** and **Client Secret**
+   - You'll use these in the `.env` file as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
+
+### 3. Environment Configuration
+
+A `.env.example` file is provided in the root directory as a template. Copy it to `.env` and update with your values:
+
+```bash
+# Copy the example file
+cp .env.example .env  # Mac/Linux
+# or
+copy .env.example .env  # Windows
+```
+
+Then edit `.env` with your configuration:
 ```env
-# Google OAuth Credentials
-GOOGLE_CLIENT_ID=your-client-id
+# Django Secret Key
+SECRET_KEY=django-insecure-change-me-in-production
+
+# Debug Mode
+DEBUG=True
+
+# Allowed Hosts
+ALLOWED_HOSTS=*
+
+# Database Connection
+DATABASE_URL=postgres://user:password@localhost:5432/calendar_audit_db
+
+# Google OAuth Credentials (get from Google Cloud Console)
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=your-client-secret
 
 # Webhook URL (use ngrok URL for local dev)
 WEBHOOK_URL=https://your-ngrok-url.ngrok.io/api/webhook/calendar/
 
-# Database (already configured in docker-compose.yml)
-DB_NAME=calendar_audit
-DB_USER=postgres
-DB_PASSWORD=postgres
-DB_HOST=localhost
-DB_PORT=5432
+# App Mode - Set to 'mock' for demo without Google OAuth, or 'production' for real auth
+APP_MODE=production
 ```
 
-### 3. Database Management
+**APP_MODE Options:**
+- `production` - Full Google OAuth authentication and real calendar data (default)
+- `mock` - Demo mode with mock data, no Google credentials needed (ideal for interviews/demos)
+
+### 4. Database Management
 
 #### First-Time Setup
 ```bash
@@ -154,7 +224,7 @@ The script automatically:
 - Generates fresh migrations
 - Applies them to the database
 
-### 4. Backend Services
+### 5. Backend Services
 
 The backend requires **two processes** running simultaneously:
 
@@ -167,7 +237,7 @@ The backend requires **two processes** running simultaneously:
    - Required for real-time calendar updates
    - Must run continuously
 
-### 5. Frontend Development
+### 6. Frontend Development
 
 ```bash
 cd frontend
@@ -177,7 +247,7 @@ npm run dev
 
 Frontend runs at http://localhost:5173 and proxies API requests to Django backend.
 
-### 6. Webhook Setup (For Real-Time Updates)
+### 7. Webhook Setup (For Real-Time Updates)
 
 1. Start ngrok:
    ```bash
@@ -198,7 +268,7 @@ Frontend runs at http://localhost:5173 and proxies API requests to Django backen
    python manage.py register_webhook
    ```
 
-### 7. Usage Flow
+### 8. Usage Flow
 1. Open http://localhost:5173
 2. Click "Sign in with Google"
 3. Authorize the app

@@ -16,16 +16,25 @@ import uuid
 
 class GoogleAuthURLView(views.APIView):
     def get(self, request):
+        # Mock mode: return a dummy URL with mock flag
+        if settings.APP_MODE == 'mock':
+            return Response({'url': 'mock://auth', 'mock_mode': True})
+
         service = GoogleAuthService()
         authorization_url, state = service.get_authorization_url()
         return Response({'url': authorization_url})
 
 class GoogleAuthCallbackView(views.APIView):
     def post(self, request):
+        # Mock mode: bypass OAuth and return mock user
+        if settings.APP_MODE == 'mock':
+            from ..services.mock_data_service import MockDataService
+            return Response(MockDataService.get_mock_user())
+
         code = request.data.get('code')
         if not code:
             return Response({'error': 'No code provided'}, status=status.HTTP_400_BAD_REQUEST)
-        
+
         try:
             service = GoogleAuthService()
             credentials, user_info = service.exchange_code_for_token(code)
@@ -78,6 +87,10 @@ class GoogleAuthCallbackView(views.APIView):
 
 class SyncCalendarView(views.APIView):
     def post(self, request):
+        # Mock mode: simulate successful sync
+        if settings.APP_MODE == 'mock':
+            return Response({'status': 'synced', 'count': 161, 'mock_mode': True})
+
         user_id = request.data.get('user_id')
         async_mode = request.data.get('async', False)  # Allow async mode via parameter
 
@@ -153,6 +166,11 @@ class CalendarWebhookView(views.APIView):
 
 class MetricsView(views.APIView):
     def get(self, request):
+        # Mock mode: return mock metrics
+        if settings.APP_MODE == 'mock':
+            from ..services.mock_data_service import MockDataService
+            return Response(MockDataService.get_mock_metrics())
+
         user_id = request.query_params.get('user_id')
         user = None
         if user_id:
@@ -186,6 +204,11 @@ class FocusTimeView(views.APIView):
     This helps identify "deep work" opportunities vs. fragmented schedules.
     """
     def get(self, request):
+        # Mock mode: return mock focus time data
+        if settings.APP_MODE == 'mock':
+            from ..services.mock_data_service import MockDataService
+            return Response(MockDataService.get_mock_focus_time())
+
         user_id = request.query_params.get('user_id')
         user = None
         if user_id:

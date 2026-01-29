@@ -111,6 +111,9 @@ GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID')
 GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET')
 WEBHOOK_URL = os.getenv('WEBHOOK_URL')
 
+# App Mode (production or mock for demo)
+APP_MODE = os.getenv('APP_MODE', 'production')
+
 # DRF Settings
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
