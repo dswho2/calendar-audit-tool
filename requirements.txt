@@ -1,0 +1,9 @@
+Django==5.0
+djangorestframework==3.14.0
+psycopg-binary>=3.1.8
+python-dotenv==1.0.0
+django-background-tasks-updated==1.2.8
+google-auth==2.23.4
+google-auth-oauthlib==1.1.0
+google-api-python-client==2.108.0
+django-cors-headers==4.3.1
